@@ -1,0 +1,17 @@
+{
+  "name": "mengzhua-dog-trainer",
+  "version": "2.0.0",
+  "description": "萌爪训犬 v2.0 - 元宝专属极简图解闯关版",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/core": "6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "6.2.0"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+android/
+dist/
+dist-apk/
+.signing/
+.DS_Store
+Thumbs.db
+*.log
+*.keystore
+*.jks
+*.bat
+

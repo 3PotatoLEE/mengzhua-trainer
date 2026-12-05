@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>萌爪训犬 - 元宝专属成长营</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast-msg"></div>
+
+  <div class="app-shell">
+    <!-- Tab 1: 闯关路线图（首页） -->
+    <main id="tab-home" class="page-view active"></main>
+
+    <!-- Tab 2: 傻瓜式尿垫打卡页 -->
+    <main id="tab-potty" class="page-view"></main>
+
+    <!-- Tab 3: 元宝专属档案与印章页 -->
+    <main id="tab-dog" class="page-view"></main>
+  </div>
+
+  <!-- 极简 3 栏底部导航 -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="app.switchTab('home')">
+      <span class="nav-ic">🗺️</span>
+      <span>闯关</span>
+    </button>
+    <button class="nav-item" data-tab="potty" onclick="app.switchTab('potty')">
+      <span class="nav-ic">🚽</span>
+      <span>如厕</span>
+    </button>
+    <button class="nav-item" data-tab="dog" onclick="app.switchTab('dog')">
+      <span class="nav-ic">🐶</span>
+      <span>元宝</span>
+    </button>
+  </nav>
+
+  <!-- 一屏一步：课程闪卡弹窗 / 急救速查弹窗 -->
+  <div id="flashModal" class="modal-overlay" onclick="if(event.target===this) app.closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div style="font-weight:900;font-size:16px;" id="modalTitle">第 1 关</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="pitfallBtn" style="display:none;border:1px solid #FECDD3;background:#FFF1F2;color:#BE123C;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;" onclick="app.togglePitfallView()">💡 避坑</button>
+          <button class="close-btn" onclick="app.closeModal()">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <script src="./js/illustrations.js"></script>
+  <script src="./js/data-breeds.js"></script>
+  <script src="./js/data-courses.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

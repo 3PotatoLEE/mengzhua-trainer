@@ -1,0 +1,25 @@
+{
+  "name": "萌爪训犬 - 科学正向训犬助手",
+  "short_name": "萌爪训犬",
+  "description": "不打不骂的正向训犬体系 · 个性化幼犬成长与室内定点如厕指南",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBF5",
+  "theme_color": "#F97316",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

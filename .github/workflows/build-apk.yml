@@ -1,0 +1,110 @@
+name: 自动编译安卓 APK 安装包
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: 编译并签名《萌爪训犬》APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. 检出项目源码
+        uses: actions/checkout@v4
+
+      - name: 2. 配置 Node.js 20 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. 配置 Java JDK 17 环境 (Capacitor 6.2.0 标准要求)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 4. 缓存私有签名证书目录 (不入库、零明文口令)
+        uses: actions/cache@v4
+        with:
+          path: .signing
+          key: mengzhua-android-keystore-v2
+
+      - name: 5. 安装依赖并生成 Capacitor Android 工程与自增版本号
+        run: |
+          npm install
+          npx cap add android
+          VER_CODE=$((10 + ${{ github.run_number }}))
+          sed -i "s/versionCode 1/versionCode ${VER_CODE}/g" android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "2.0.${{ github.run_number }}"/g' android/app/build.gradle
+          npx capacitor-assets generate --android --iconBackgroundColor '#FF9233' --splashBackgroundColor '#FFFBF5' || true
+          npx cap sync android
+
+      - name: 6. 编译 Android Release 与 Debug 安装包
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease assembleDebug --no-daemon
+
+      - name: 7. 动态随机密钥对齐 (zipalign) 与签名 (apksigner)
+        run: |
+          set +x
+          mkdir -p .signing dist-apk
+          if [ ! -f .signing/ks_pass.txt ]; then
+            openssl rand -hex 24 > .signing/ks_pass.txt
+            chmod 600 .signing/ks_pass.txt
+          fi
+          export KS_PASS=$(tr -d '\r\n' < .signing/ks_pass.txt)
+          if [ ! -f .signing/release.keystore ]; then
+            keytool -genkeypair \
+              -keystore .signing/release.keystore \
+              -alias mengzhua \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass:env KS_PASS \
+              -keypass:env KS_PASS \
+              -dname "CN=MengZhua, OU=DogTrainer, O=MengZhua, L=CN, S=CN, C=CN"
+          fi
+
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          DEBUG_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          FINAL_APK="dist-apk/mengzhua-yuanbao-v2.0.${{ github.run_number }}.apk"
+
+          if [ -f "$UNSIGNED_APK" ]; then
+            "$BUILD_TOOLS_DIR/zipalign" -p 4 "$UNSIGNED_APK" dist-apk/aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" sign \
+              --ks .signing/release.keystore \
+              --ks-key-alias mengzhua \
+              --ks-pass env:KS_PASS \
+              --key-pass env:KS_PASS \
+              --out "$FINAL_APK" \
+              dist-apk/aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" verify "$FINAL_APK"
+            rm -f dist-apk/aligned.apk
+          else
+            cp "$DEBUG_APK" "$FINAL_APK"
+          fi
+          ls -lh dist-apk/
+
+      - name: 8. 上传构建产物到 GitHub Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mengzhua-yuanbao-apk
+          path: dist-apk/*.apk
+
+      - name: 9. 自动发布到 GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: "🐶 萌爪训犬 v2.0.${{ github.run_number }}（元宝专属安全签名版）"
+          body: |
+            ### 🐾 萌爪训犬 v2.0（元宝专属极简闯关版 · 动态随机签名）
+            - **安全升级**：采用运行时动态生成的 48 位随机加密密钥签名，仓库零硬编码口令。
+            - **内置「元宝」专属档案**：2026.10.07 出生、母犬、疫苗及狂犬全齐，打开即用。
+            - **一条线闯关路线图 + 一屏一步看图闪卡 + 傻瓜式如厕记录页**。
+          files: dist-apk/*.apk
+          make_latest: true

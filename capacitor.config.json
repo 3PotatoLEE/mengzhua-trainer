@@ -1,0 +1,13 @@
+{
+  "appId": "com.mengzhua.dogtrainer",
+  "appName": "萌爪训犬",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FFFBF5",
+    "allowMixedContent": true
+  }
+}
